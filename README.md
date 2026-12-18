@@ -2,7 +2,7 @@
 
 The project has issues and is lacking a dedicated maintainer to contribute and/or review contributions from others.
 
-If you're looking for a simpler alternative, check [`cargo-clean-all`](https://github.com/dnlmlr/cargo-clean-all).
+If you're looking for a simpler alternative, check [`cargo-clean-all`](https://github.com/dnlmlr/cargo-clean-all) or [`cargo-storage`](https://github.com/ranger-ross/cargo-storage).
 
 No handover is planned. If you want to keep working on it, fork it and publish it to crates.io under a new name (see [#153](https://github.com/holmgr/cargo-sweep/issues/153#issuecomment-7813618411)).
 
