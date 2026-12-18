@@ -323,11 +323,8 @@ fn is_custom_toolchain(toolchain: &str) -> bool {
         !s.is_empty() && s.chars().all(|c| c.is_ascii_digit())
     });
     let is_versioned_toolchain = all_numbers && (number_segments == 2 || number_segments == 3);
-    if is_versioned_toolchain {
-        return false;
-    }
 
-    true
+    !is_versioned_toolchain
 }
 
 fn lookup_from_names(
