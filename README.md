@@ -2,14 +2,9 @@
 
 The project has issues and is lacking a dedicated maintainer to contribute and/or review contributions from others.
 
-If you're looking for an alternative, check [`cargo-clean-all`](https://github.com/dnlmlr/cargo-clean-all).
+If you're looking for a simpler alternative, check [`cargo-clean-all`](https://github.com/dnlmlr/cargo-clean-all).
 
-If you want to discuss the possibility of a handover, reach out to one of these two previous maintainers:
-
-1. @jyn514 ("jyn" in the Rust-Lang's Zulip)
-2. @marcospb19 (contact info [here](https://github.com/marcospb19#--contact-info))
-
-Or open an issue.
+No handover is planned. If you want to keep working on it, fork it and publish it to crates.io under a new name (see [#153](https://github.com/holmgr/cargo-sweep/issues/153#issuecomment-7813618411)).
 
 ---
 
