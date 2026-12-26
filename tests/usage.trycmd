@@ -13,6 +13,7 @@ Options:
       --hidden                   The `recursive` flag defaults to ignoring directories that start with a `.`, `.git` for example is unlikely to include a Cargo project, this flag changes it to look in them
   -i, --installed                Keep only artifacts made by Toolchains currently installed by rustup
   -m, --maxsize <MAXSIZE>        Remove oldest artifacts from the target folder until it's smaller than MAXSIZE
+      --profile <PROFILE>        Limit cleanup to debug or release artifacts
   -r, --recursive                Apply on all projects below the given path
   -s, --stamp                    Store timestamp file at the given path, is used by file option
   -t, --time <DAYS>              Delete only artifacts older than ... days

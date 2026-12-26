@@ -68,6 +68,10 @@ pub struct Args {
     #[arg(short, long, value_name = "MAXSIZE")]
     maxsize: Option<String>,
 
+    /// Limit cleanup to debug or release artifacts
+    #[arg(long, value_parser = ["debug", "release"], hide_possible_values = true, conflicts_with = "stamp")]
+    pub profile: Option<String>,
+
     /// Apply on all projects below the given path
     #[arg(short, long)]
     pub recursive: bool,

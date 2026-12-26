@@ -287,16 +287,19 @@ fn remove_not_built_with_in_a_profile(
     Ok(total_disk_space)
 }
 
-fn lookup_all_fingerprint_dirs(dir: &Path) -> impl Iterator<Item = DirEntry> {
+fn lookup_all_fingerprint_dirs<'a>(
+    dir: &Path,
+    profile: Option<&'a str>,
+) -> impl Iterator<Item = DirEntry> + 'a {
     WalkDir::new(dir)
         .min_depth(1)
         .into_iter()
         .filter_map(|entry| entry.ok())
-        .filter(|e| {
-            e.file_name()
-                .to_str()
-                .map(|s| s == ".fingerprint")
-                .unwrap_or(false)
+        .filter(|e| e.file_name() == ".fingerprint")
+        .filter(move |e| match profile {
+            // Also match target/<target-triple>/<profile>/.fingerprint.
+            Some(name) => e.path().parent().is_some_and(|dir| dir.ends_with(name)),
+            None => true,
         })
 }
 
@@ -439,10 +442,11 @@ pub fn remove_not_built_with(
     dir: &Path,
     hashed_rust_version_to_keep: &HashSet<u64>,
     dry_run: bool,
+    profile: Option<&str>,
 ) -> Result<u64, Error> {
     debug!("cleaning: {:?} with remove_not_built_with", dir);
     let mut total_disk_space = 0;
-    for fing in lookup_all_fingerprint_dirs(dir) {
+    for fing in lookup_all_fingerprint_dirs(dir, profile) {
         let path = fing.into_path();
         let keep = load_all_fingerprints_built_with(&path, hashed_rust_version_to_keep)?;
         total_disk_space +=
@@ -459,11 +463,12 @@ pub fn remove_older_than(
     path: &Path,
     keep_duration: &Duration,
     dry_run: bool,
+    profile: Option<&str>,
 ) -> Result<u64, Error> {
     debug!("cleaning: {:?} with remove_older_than", path);
     let mut total_disk_space = 0;
 
-    for fing in lookup_all_fingerprint_dirs(path) {
+    for fing in lookup_all_fingerprint_dirs(path, profile) {
         let path = fing.into_path();
         let keep = load_all_fingerprints_newer_than(&path, keep_duration)?;
         total_disk_space +=
@@ -473,9 +478,23 @@ pub fn remove_older_than(
     Ok(total_disk_space)
 }
 
-pub fn remove_older_until_fits(path: &Path, target_size: u64, dry_run: bool) -> Result<u64, Error> {
+pub fn remove_older_until_fits(
+    path: &Path,
+    target_size: u64,
+    dry_run: bool,
+    profile: Option<&str>,
+) -> Result<u64, Error> {
     debug!("cleaning: {:?} with remove_older_until_fits", path);
-    let starting_size = total_disk_space_dir(path);
+    let fingerprint_dirs: Vec<_> = lookup_all_fingerprint_dirs(path, profile).collect();
+    let starting_size = if profile.is_some() {
+        fingerprint_dirs
+            .iter()
+            .filter_map(|entry| entry.path().parent())
+            .map(total_disk_space_dir)
+            .sum()
+    } else {
+        total_disk_space_dir(path)
+    };
     if starting_size <= target_size {
         // already below target
         return Ok(0);
@@ -483,7 +502,6 @@ pub fn remove_older_until_fits(path: &Path, target_size: u64, dry_run: bool) -> 
     let size_to_remove = starting_size - target_size;
     debug!("size_to_remove: {:?}", size_to_remove);
 
-    let fingerprint_dirs: Vec<DirEntry> = lookup_all_fingerprint_dirs(path).collect();
     let mut order: Vec<(Duration, u64, &Path, String)> = vec![];
     for fing in &fingerprint_dirs {
         let path = fing.path();

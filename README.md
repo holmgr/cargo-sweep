@@ -48,6 +48,16 @@ Clean artifacts older than 30 days in the current project:
 cargo sweep --time 30
 ```
 
+Limit cleanup to one build profile, including cross-compiled artifacts:
+
+```bash
+cargo sweep --all --profile release
+cargo sweep --time 30 --profile debug
+```
+
+Without `--profile`, all profiles are considered. With `--maxsize`, the size
+limit applies only to the selected profile.
+
 Preview what would be deleted:
 
 ```bash

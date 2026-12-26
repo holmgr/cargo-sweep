@@ -128,6 +128,7 @@ fn main() -> anyhow::Result<()> {
 
     let criterion = args.criterion()?;
     let dry_run = args.dry_run;
+    let profile = args.profile.as_deref();
     setup_logging(args.verbose);
 
     // Default to current invocation path.
@@ -191,7 +192,7 @@ fn main() -> anyhow::Result<()> {
         };
 
         for project_path in &processed_paths {
-            match remove_not_built_with(project_path, &hashed_toolchains, dry_run) {
+            match remove_not_built_with(project_path, &hashed_toolchains, dry_run, profile) {
                 Ok(cleaned_amount) => {
                     let action = if dry_run { "Would clean" } else { "Cleaned" };
                     info!(
@@ -208,7 +209,7 @@ fn main() -> anyhow::Result<()> {
         }
     } else if let Criterion::MaxSize(size) = criterion {
         for project_path in &processed_paths {
-            match remove_older_until_fits(project_path, size, dry_run) {
+            match remove_older_until_fits(project_path, size, dry_run, profile) {
                 Ok(cleaned_amount) => {
                     let action = if dry_run { "Would clean" } else { "Cleaned" };
                     info!(
@@ -231,7 +232,7 @@ fn main() -> anyhow::Result<()> {
         };
 
         for project_path in &processed_paths {
-            match remove_older_than(project_path, &keep_duration, dry_run) {
+            match remove_older_than(project_path, &keep_duration, dry_run, profile) {
                 Ok(cleaned_amount) => {
                     let action = if dry_run { "Would clean" } else { "Cleaned" };
                     info!(

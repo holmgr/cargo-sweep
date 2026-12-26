@@ -26,6 +26,9 @@ Options:
           
           Unit defaults to MB, examples: --maxsize 500, --maxsize 10GB
 
+      --profile <PROFILE>
+          Limit cleanup to debug or release artifacts
+
   -r, --recursive
           Apply on all projects below the given path
 

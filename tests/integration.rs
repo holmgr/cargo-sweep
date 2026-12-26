@@ -618,3 +618,44 @@ fn check_toolchain_listing_on_multiple_projects() -> TestResult {
 
     Ok(())
 }
+
+#[test]
+fn profile_filter() -> TestResult {
+    // Model the fingerprint layout independently of the installed Cargo version.
+    let target = tempdir()?;
+    for profile in ["debug", "release", "some-target/debug"] {
+        let dir = target.path().join(profile);
+        fs::create_dir_all(dir.join(".fingerprint"))?;
+        fs::create_dir_all(dir.join("build"))?;
+        fs::create_dir_all(dir.join("deps"))?;
+        fs::write(
+            dir.join("deps/libsample-0123456789abcdef.rlib"),
+            b"artifact",
+        )?;
+    }
+    let exists = |profile: &str| {
+        target
+            .path()
+            .join(profile)
+            .join("deps/libsample-0123456789abcdef.rlib")
+            .exists()
+    };
+    let clean = |args: &[&str]| {
+        run(sweep(args).env("CARGO_TARGET_DIR", target.path()));
+    };
+
+    clean(&["--all", "--profile", "debug", "--dry-run"]);
+    assert!(exists("debug") && exists("some-target/debug") && exists("release"));
+
+    // The unselected profile must not count towards the release size budget.
+    fs::write(target.path().join("debug/large"), vec![0; 2 * 1024 * 1024])?;
+    clean(&["--maxsize", "1", "--profile", "release"]);
+    assert!(exists("release"));
+
+    clean(&["--all", "--profile", "release"]);
+    assert!(exists("debug") && exists("some-target/debug") && !exists("release"));
+
+    clean(&["--all", "--profile", "debug"]);
+    assert!(!exists("debug") && !exists("some-target/debug"));
+    Ok(())
+}
